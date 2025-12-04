@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FilePlus, FileBox, Download } from 'lucide-react';
+import { FilePlus, FileBox, Download, RotateCcw } from 'lucide-react';
 import { useToast } from '../ToastContext';
 
 declare const JSZip: any;
@@ -40,11 +40,22 @@ const ZipTools: React.FC = () => {
     setIsZipping(false);
   };
 
+  const reset = () => {
+    setFiles([]);
+  };
+
   return (
     <div className="max-w-3xl mx-auto animate-slide-up">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Zip Archiver</h2>
-        <p className="text-slate-500 dark:text-slate-400">Combine multiple files into a single ZIP archive locally.</p>
+      <div className="mb-6 flex justify-between items-center">
+        <div>
+           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Zip Archiver</h2>
+           <p className="text-slate-500 dark:text-slate-400">Combine multiple files into a single ZIP archive locally.</p>
+        </div>
+        {files.length > 0 && (
+           <button onClick={reset} className="p-2 bg-slate-200 dark:bg-slate-800 rounded-full hover:rotate-180 transition-all text-slate-500">
+             <RotateCcw size={20} />
+           </button>
+        )}
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-xl">

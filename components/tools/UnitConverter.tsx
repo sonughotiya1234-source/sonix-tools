@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRightLeft } from 'lucide-react';
+import { ArrowRightLeft, RotateCcw } from 'lucide-react';
 
 type UnitType = 'length' | 'mass' | 'temperature';
 
@@ -21,9 +21,7 @@ const UNITS: Record<UnitType, Record<string, number | ((val: number) => number)>
     'Ounces (oz)': 0.0283495,
   },
   temperature: {
-    // Temp handles offsets differently, simplified here for multiplier-based, 
-    // real impl would need specific logic blocks.
-    'Celsius': 1, // Placeholder
+    'Celsius': 1, 
     'Fahrenheit': 1, 
     'Kelvin': 1,
   }
@@ -37,7 +35,6 @@ const UnitConverter: React.FC = () => {
   const [result, setResult] = useState<string>('');
 
   useEffect(() => {
-    // Reset units when category changes
     setFromUnit(Object.keys(UNITS[category])[0]);
     setToUnit(Object.keys(UNITS[category])[1]);
   }, [category]);
@@ -51,7 +48,6 @@ const UnitConverter: React.FC = () => {
 
     let res = 0;
 
-    // Special handling for Temperature
     if (category === 'temperature') {
       if (fromUnit === toUnit) res = val;
       else if (fromUnit === 'Celsius' && toUnit === 'Fahrenheit') res = (val * 9/5) + 32;
@@ -61,12 +57,6 @@ const UnitConverter: React.FC = () => {
       else if (fromUnit === 'Kelvin' && toUnit === 'Celsius') res = val - 273.15;
       else if (fromUnit === 'Kelvin' && toUnit === 'Fahrenheit') res = (val - 273.15) * 9/5 + 32;
     } else {
-      // Standard multiplier logic: (Value * FromFactor) / ToFactor
-      // Wait, FACTORS are in base unit (e.g. meters).
-      // 1 km = 1000m. 
-      // To convert 5 km to meters: 5 * 1000 = 5000.
-      // To convert 5000m to km: 5000 / 1000 = 5.
-      
       const fromFactor = UNITS[category][fromUnit] as number;
       const toFactor = UNITS[category][toUnit] as number;
       
@@ -77,11 +67,20 @@ const UnitConverter: React.FC = () => {
     setResult(res.toLocaleString(undefined, { maximumFractionDigits: 4 }));
   }, [value, fromUnit, toUnit, category]);
 
+  const handleReset = () => {
+    setValue('0');
+  };
+
   return (
     <div className="max-w-2xl mx-auto animate-slide-up">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Unit Converter</h2>
-        <p className="text-slate-500 dark:text-slate-400">Convert between common units of measurement.</p>
+      <div className="mb-6 flex justify-between items-center">
+        <div>
+           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Unit Converter</h2>
+           <p className="text-slate-500 dark:text-slate-400">Convert between common units of measurement.</p>
+        </div>
+        <button onClick={handleReset} className="p-2 bg-slate-200 dark:bg-slate-800 rounded-full hover:rotate-180 transition-all text-slate-500">
+           <RotateCcw size={20} />
+        </button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-black/20">

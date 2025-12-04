@@ -2,8 +2,8 @@ import React, { useContext, useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Menu, Moon, Sun, Search, ChevronRight, LayoutGrid, Zap, 
-  X, ScanLine, QrCode, User, Heart, Send, Settings as SettingsIcon, LogOut, Award,
-  Wrench, Sparkles, Crown, Check, Tag, Star
+  X, ScanLine, QrCode, User, Settings as SettingsIcon, LogOut,
+  Wrench, Sparkles, Crown, ShieldCheck
 } from 'lucide-react';
 import { TOOLS } from '../constants';
 import { ThemeContext } from '../App';
@@ -18,14 +18,13 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { theme, toggleTheme, settings, updateSettings } = useContext(ThemeContext);
-  const { isPremium, usageCount, incrementUsage, redeemCoupon, daysLeft, maxFreeUses } = usePremium();
+  const { isPremium, usageCount, incrementUsage, redeemCoupon, maxFreeUses } = usePremium();
   const { showToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
   
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,8 +40,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.key === 'k') {
         e.preventDefault();
-        setIsSearchOpen(true);
-        setTimeout(() => searchInputRef.current?.focus(), 100);
+        searchInputRef.current?.focus();
       }
       if (e.ctrlKey && e.key === 'g') {
         e.preventDefault();
@@ -71,7 +69,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     const allowed = incrementUsage();
     if (!allowed) {
       e.preventDefault();
-      // Instead of modal, redirect to plan selection page
       navigate('/plans');
       showToast("Free limit reached. Upgrade to continue.", "error");
     }
@@ -79,6 +76,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const openProfile = () => {
     setIsProfileOpen(true);
+  };
+
+  const handleAdminClick = () => {
+    navigate('/admin');
   };
 
   // Premium UI Classes
@@ -92,7 +93,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <aside 
         className={`${isSidebarOpen ? 'w-64' : 'w-20'} hidden md:flex flex-col backdrop-blur-xl transition-all duration-300 z-20 ${sidebarClass}`}
       >
-        <div className={`h-20 flex items-center justify-between px-4 border-b ${isPremium ? 'border-amber-500/20' : 'border-slate-200 dark:border-slate-800'}`}>
+        <div className={`h-24 flex items-center justify-between px-4 border-b ${isPremium ? 'border-amber-500/20' : 'border-slate-200 dark:border-slate-800'}`}>
           <div className={`flex items-center gap-3 ${!isSidebarOpen && 'justify-center w-full'}`}>
             <SonixLogo size={isSidebarOpen ? 40 : 32} />
             {isSidebarOpen && (
@@ -156,7 +157,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           ))}
         </nav>
         
-        {/* User Profile Sidebar Button */}
+        {/* User Profile Sidebar Button (Retained for Menu Access) */}
         <div className={`p-4 border-t ${isPremium ? 'border-amber-500/20' : 'border-slate-200 dark:border-slate-800'}`}>
            <button onClick={openProfile} className={`w-full flex items-center ${isSidebarOpen ? 'justify-start gap-3' : 'justify-center'} p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400 group`}>
              <div className={`w-8 h-8 rounded-full p-[2px] ${isPremium ? 'bg-gradient-to-tr from-amber-300 via-yellow-400 to-amber-600 animate-pulse-slow' : 'bg-gradient-to-tr from-indigo-500 to-purple-500'}`}>
@@ -180,11 +181,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col relative overflow-hidden">
-        {/* Header */}
-        <header className={`h-14 md:h-16 flex items-center justify-between px-4 md:px-8 border-b z-[40] sticky top-0 transition-all backdrop-blur-xl ${isPremium ? 'bg-slate-950/80 border-amber-900/30 shadow-[0_4px_30px_-10px_rgba(245,158,11,0.1)]' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
+        {/* Header - Increased Top Padding for Mobile Safe Area */}
+        <header className={`pt-[calc(env(safe-area-inset-top)+10px)] pb-2 h-auto min-h-[5rem] flex items-center justify-between px-4 md:px-8 border-b z-[40] sticky top-0 transition-all backdrop-blur-xl ${isPremium ? 'bg-slate-950/80 border-amber-900/30 shadow-[0_4px_30px_-10px_rgba(245,158,11,0.1)]' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
            
            {/* Mobile Logo */}
-           <div className="md:hidden flex items-center">
+           <div className="md:hidden flex items-center py-2">
               <div className={`relative flex items-center gap-2 px-4 py-1.5 rounded-lg shadow-[0_0_15px_rgba(251,191,36,0.4)] border ${isPremium ? 'bg-gradient-to-r from-amber-900 to-black border-amber-500/50' : 'bg-gradient-to-r from-yellow-700 via-amber-600 to-yellow-800 border-yellow-600/30'}`}>
                   <Wrench size={18} className="text-white animate-wiggle drop-shadow-md" />
                   <h1 className="text-lg font-black italic tracking-wider text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)] flex items-center gap-1">
@@ -207,7 +208,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
              </div>
            </div>
 
-           <div className="flex items-center gap-3">
+           <div className="flex items-center gap-3 py-2">
              {/* Premium Badge Desktop */}
              {!isPremium && (
                 <button onClick={() => navigate('/plans')} className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black text-xs font-bold rounded-lg shadow-lg shadow-amber-500/20 hover:scale-105 transition-transform animate-pulse-slow">
@@ -215,15 +216,24 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 </button>
              )}
              
-             {/* Mobile Profile Icon */}
-             <button onClick={openProfile} className={`md:hidden w-8 h-8 rounded-full flex items-center justify-center border shadow-sm active:scale-95 transition-transform ${isPremium ? 'bg-amber-900/20 border-amber-500/50 text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}>
-               {isPremium ? <Crown size={16} fill="currentColor" /> : <User size={16} />}
+             {/* 3D Admin Button (Replaced Profile Button) */}
+             <button 
+               onClick={handleAdminClick} 
+               className={`
+                 group relative flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all transform hover:-translate-y-1 active:translate-y-0 active:shadow-none
+                 ${isPremium 
+                   ? 'bg-gradient-to-b from-slate-800 to-slate-900 border border-amber-500/30 shadow-[0_4px_0_#451a03] text-amber-500' 
+                   : 'bg-gradient-to-b from-indigo-600 to-indigo-700 border-b-4 border-indigo-900 shadow-lg text-white'}
+               `}
+             >
+                <ShieldCheck size={16} className={isPremium ? 'text-amber-500' : 'text-indigo-200'} />
+                <span>Admin</span>
              </button>
            </div>
         </header>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth" id="main-scroll">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 scroll-smooth pb-safe" id="main-scroll">
           <div className="max-w-6xl mx-auto pb-36 md:pb-8">
              {children}
           </div>

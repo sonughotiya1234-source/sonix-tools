@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { TOOLS } from '../constants';
-import { CheckCircle2, Crown, Lock, ChevronRight, Zap } from 'lucide-react';
+import { Crown, Lock, ChevronRight, Sparkles, X, Calendar, ArrowRight } from 'lucide-react';
 import { usePremium } from './PremiumContext';
 
 const Dashboard: React.FC = () => {
   const { isPremium, usageCount, maxFreeUses } = usePremium();
   const navigate = useNavigate();
+  const [showWhatsNew, setShowWhatsNew] = useState(false);
 
   return (
     <div className="space-y-8 md:space-y-10">
@@ -65,20 +66,33 @@ const Dashboard: React.FC = () => {
                </p>
             </div>
 
-            {/* Feature Pills */}
-            <div className="flex flex-wrap gap-2 md:gap-3 pt-2">
-               {[isPremium ? 'Unlimited Access' : '5 Free Uses', '12 Offline Tools', isPremium ? 'Priority Support' : 'Cinematic UI'].map((feature, i) => (
-                  <div key={i} className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border backdrop-blur-md transition-colors group/pill cursor-default ${isPremium ? 'bg-amber-900/20 border-amber-500/20 hover:bg-amber-900/30' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}>
-                     <CheckCircle2 size={12} className={`${isPremium ? "text-amber-400" : "text-emerald-400"} group-hover/pill:scale-110 transition-transform`} />
-                     <span className={`text-xs font-bold ${isPremium ? 'text-amber-200' : 'text-slate-300'}`}>{feature}</span>
+            {/* What's New Button (3D UI) */}
+            <div className="pt-2">
+               <button
+                  onClick={() => setShowWhatsNew(true)}
+                  className={`relative group overflow-hidden rounded-xl px-5 py-2.5 transition-all duration-300 transform hover:-translate-y-1 active:translate-y-0 active:shadow-none shadow-lg w-fit
+                     ${isPremium
+                        ? 'bg-gradient-to-r from-amber-600 to-yellow-600 shadow-amber-900/40 border border-amber-400/30'
+                        : 'bg-gradient-to-r from-indigo-600 to-violet-600 shadow-indigo-900/40 border border-indigo-400/30'
+                     }
+                  `}
+               >
+                  {/* Glass Sheen */}
+                  <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 rotate-12 scale-150 blur-md pointer-events-none"></div>
+                  
+                  <div className="relative flex items-center gap-3">
+                     <div className={`p-1.5 rounded-lg backdrop-blur-sm ${isPremium ? 'bg-black/20 text-amber-200' : 'bg-black/20 text-indigo-100'}`}>
+                        <Sparkles size={16} className="animate-pulse" />
+                     </div>
+                     <div className="flex flex-col items-start text-left">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/70">Latest Update</span>
+                        <div className="flex items-center gap-1">
+                           <span className="text-sm font-bold text-white leading-none">What's New in this App</span>
+                           <ArrowRight size={14} className="text-white/80 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                     </div>
                   </div>
-               ))}
-               {!isPremium && (
-                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-400/30 backdrop-blur-md">
-                      <Zap size={12} className="text-indigo-400" />
-                      <span className="text-xs font-bold text-indigo-200">Fast & Secure</span>
-                   </div>
-               )}
+               </button>
             </div>
 
          </div>
@@ -141,6 +155,74 @@ const Dashboard: React.FC = () => {
           })}
         </div>
       </div>
+
+      {/* What's New Modal */}
+      {showWhatsNew && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setShowWhatsNew(false)}>
+           <div 
+             className={`w-full max-w-sm bg-slate-900 border rounded-3xl p-6 shadow-2xl animate-slide-up relative overflow-hidden ${isPremium ? 'border-amber-500/30 shadow-amber-900/20' : 'border-slate-700 shadow-black/50'}`}
+             onClick={e => e.stopPropagation()}
+           >
+              {/* Header Gradient */}
+              <div className={`absolute top-0 left-0 w-full h-1.5 ${isPremium ? 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600' : 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500'}`}></div>
+
+              {/* Close Button */}
+              <button 
+                onClick={() => setShowWhatsNew(false)} 
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+              >
+                <X size={20} />
+              </button>
+
+              {/* Title */}
+              <div className="mb-6">
+                 <div className="flex items-center gap-2 mb-1">
+                    <Sparkles size={20} className={isPremium ? 'text-amber-400' : 'text-indigo-400'} />
+                    <h3 className="text-xl font-bold text-white">What's New</h3>
+                 </div>
+                 <p className="text-slate-400 text-sm">Discover the latest improvements.</p>
+              </div>
+
+              {/* Update Info */}
+              <div className="bg-slate-800/50 rounded-xl p-4 mb-6 border border-slate-700/50">
+                 <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Version 2.1.0</span>
+                    <div className="flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-800 px-2 py-1 rounded-md border border-slate-700">
+                       <Calendar size={12} />
+                       <span>Oct 27, 2023</span>
+                    </div>
+                 </div>
+                 <div className="space-y-3">
+                    {[
+                      { title: "Zip Archiver", desc: "Create .zip files locally" },
+                      { title: "Barcode Generator", desc: "Create custom barcodes" },
+                      { title: "3D Dashboard UI", desc: "Enhanced visual experience" },
+                      { title: "Performance Boost", desc: "Faster load times" }
+                    ].map((item, i) => (
+                       <div key={i} className="flex items-start gap-3">
+                          <div className={`mt-1.5 w-1.5 h-1.5 rounded-full shadow-[0_0_8px] ${isPremium ? 'bg-amber-500 shadow-amber-500' : 'bg-indigo-500 shadow-indigo-500'}`}></div>
+                          <div>
+                             <p className="text-sm font-bold text-slate-200">{item.title}</p>
+                             <p className="text-xs text-slate-500">{item.desc}</p>
+                          </div>
+                       </div>
+                    ))}
+                 </div>
+              </div>
+
+              <button 
+                onClick={() => setShowWhatsNew(false)}
+                className={`w-full py-3 rounded-xl font-bold text-sm transition-all active:scale-95 ${
+                  isPremium 
+                    ? 'bg-gradient-to-r from-amber-500 to-yellow-600 text-black hover:shadow-[0_0_20px_rgba(245,158,11,0.3)]' 
+                    : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:shadow-[0_0_20px_rgba(99,102,241,0.3)]'
+                }`}
+              >
+                 Awesome, Let's Go!
+              </button>
+           </div>
+        </div>
+      )}
     </div>
   );
 };

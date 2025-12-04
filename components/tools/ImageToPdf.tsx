@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Images, FileText } from 'lucide-react';
+import { Images, FileText, RotateCcw } from 'lucide-react';
 import { useToast } from '../ToastContext';
 
 declare const PDFLib: any;
@@ -55,11 +55,22 @@ const ImageToPdf: React.FC = () => {
     setIsProcessing(false);
   };
 
+  const reset = () => {
+     setImages([]);
+  };
+
   return (
     <div className="max-w-3xl mx-auto animate-slide-up">
-       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Image to PDF</h2>
-        <p className="text-slate-500 dark:text-slate-400">Convert sequence of images into a single PDF document.</p>
+       <div className="mb-6 flex justify-between items-center">
+        <div>
+           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Image to PDF</h2>
+           <p className="text-slate-500 dark:text-slate-400">Convert sequence of images into a single PDF document.</p>
+        </div>
+        {images.length > 0 && (
+           <button onClick={reset} className="p-2 bg-slate-200 dark:bg-slate-800 rounded-full hover:rotate-180 transition-all text-slate-500">
+             <RotateCcw size={20} />
+           </button>
+        )}
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-xl">

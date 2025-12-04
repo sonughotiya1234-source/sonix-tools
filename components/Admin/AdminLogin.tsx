@@ -10,8 +10,7 @@ const AdminLogin: React.FC = () => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // HARDCODED PASSWORD FOR DEMO
-    if (password === 'admin123') {
+    if (password === 'sonu123') {
       localStorage.setItem('sonix_admin_auth', 'true');
       showToast('Welcome back, Admin', 'success');
       navigate('/admin/dashboard');

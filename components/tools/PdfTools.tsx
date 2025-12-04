@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileUp, FilePlus, Scissors, Download, FileText } from 'lucide-react';
+import { FileUp, FilePlus, Scissors, Download, FileText, RotateCcw } from 'lucide-react';
 
 declare const PDFLib: any;
 
@@ -52,11 +52,22 @@ const PdfTools: React.FC = () => {
     document.body.removeChild(link);
   };
 
+  const resetFiles = () => {
+    setFiles([]);
+  };
+
   return (
     <div className="max-w-3xl mx-auto animate-slide-up">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">PDF Tools</h2>
-        <p className="text-slate-500 dark:text-slate-400">Merge multiple PDF files safely in your browser.</p>
+      <div className="mb-6 flex justify-between items-center">
+        <div>
+           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">PDF Tools</h2>
+           <p className="text-slate-500 dark:text-slate-400">Merge multiple PDF files safely in your browser.</p>
+        </div>
+        {files.length > 0 && (
+           <button onClick={resetFiles} className="p-2 bg-slate-200 dark:bg-slate-800 rounded-full hover:rotate-180 transition-all text-slate-500">
+             <RotateCcw size={20} />
+           </button>
+        )}
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-xl">

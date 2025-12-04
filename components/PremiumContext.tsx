@@ -13,11 +13,8 @@ export const PremiumContext = createContext<AdminContextType | undefined>(undefi
 
 const MAX_FREE_USES = 5;
 
-// MOCK DATA STORAGE (In real app, this is Firebase)
-const INITIAL_MOCK_REQUESTS = [
-  { id: 'PAY_001', user: 'User_9921', amount: '200', utr: '88391029381', date: '2023-10-25', status: 'pending' },
-  { id: 'PAY_002', user: 'User_1102', amount: '100', utr: '99281726351', date: '2023-10-24', status: 'approved' },
-];
+// MOCK DATA STORAGE (Empty initially as per request)
+const INITIAL_MOCK_REQUESTS: any[] = [];
 
 export const PremiumProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings, updateSettings } = useContext(ThemeContext);

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, Download, Image as ImageIcon, X } from 'lucide-react';
+import { Upload, Download, Image as ImageIcon, X, RotateCcw } from 'lucide-react';
 
 interface ProcessedImage {
   name: string;
@@ -73,11 +73,23 @@ const ImageCompressor: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  const handleReset = () => {
+    setResult(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   return (
     <div className="max-w-4xl mx-auto animate-slide-up">
-       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Image Compressor</h2>
-        <p className="text-slate-500 dark:text-slate-400">Compress JPG/PNG images client-side without quality loss.</p>
+       <div className="mb-6 flex items-center justify-between">
+         <div>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Image Compressor</h2>
+          <p className="text-slate-500 dark:text-slate-400">Compress JPG/PNG images client-side without quality loss.</p>
+         </div>
+         {result && (
+           <button onClick={handleReset} className="p-2 bg-slate-200 dark:bg-slate-800 rounded-full hover:rotate-180 transition-all text-slate-500">
+             <RotateCcw size={20} />
+           </button>
+         )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -143,7 +155,7 @@ const ImageCompressor: React.FC = () => {
              <div className="w-full space-y-4">
                 <div className="relative rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
                   <img src={result.previewUrl} alt="Preview" className="w-full h-auto max-h-[300px] object-contain" />
-                  <button onClick={() => setResult(null)} className="absolute top-2 right-2 p-1 bg-black/50 text-white rounded-full hover:bg-black/70">
+                  <button onClick={handleReset} className="absolute top-2 right-2 p-1 bg-black/50 text-white rounded-full hover:bg-black/70">
                     <X size={16} />
                   </button>
                 </div>
@@ -162,13 +174,18 @@ const ImageCompressor: React.FC = () => {
                    </div>
                 </div>
 
-                <a 
-                  href={result.previewUrl} 
-                  download={`compressed-${result.name}`}
-                  className="flex items-center justify-center gap-2 w-full py-3 bg-primary hover:bg-indigo-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-primary/30"
-                >
-                  <Download size={18} /> Download
-                </a>
+                <div className="flex gap-3">
+                   <button onClick={handleReset} className="px-4 py-3 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-300 transition-colors">
+                     <RotateCcw size={18} />
+                   </button>
+                   <a 
+                    href={result.previewUrl} 
+                    download={`compressed-${result.name}`}
+                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary hover:bg-indigo-600 text-white font-bold rounded-xl transition-colors shadow-lg shadow-primary/30"
+                  >
+                    <Download size={18} /> Download
+                  </a>
+                </div>
              </div>
            ) : (
              <div className="text-center text-slate-400">
